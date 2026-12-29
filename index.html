@@ -1,96 +1,319 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Northeast Ski Webcams & Snow Forecast</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Cpath d='M4 24 L12 10 L16 17 L20 8 L28 24 Z' fill='%23e6edf3'/%3E%3Cpath d='M12 10 L16 17 L14.2 17 L12 13.2 Z' fill='%2358a6ff'/%3E%3C/svg%3E">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh}
-header{text-align:center;padding:28px 20px 16px;border-bottom:1px solid #21262d}
+/* Shared ski design tokens. Set data-theme="dark" or data-theme="light" on html. */
+:root {
+  --space-0: 0;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --border-width-none: 0;
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --border-style: solid;
+  --border: var(--border-width) var(--border-style) var(--color-border);
+  --border-subtle: var(--border-width) var(--border-style) var(--color-border-subtle);
+  --border-control: var(--border-width) var(--border-style) var(--color-border-control);
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --control-desktop: 36px;
+  --control-mobile: 44px;
+  --focus-width: 2px;
+  --focus-style: solid;
+  --focus-offset: 2px;
+  --focus-offset-inset: -2px;
+  --focus-outline: var(--focus-width) var(--focus-style) var(--color-focus);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0d1117;
+  --color-bg-sticky: rgba(13, 17, 23, 0.92);
+  --color-surface: #161b22;
+  --color-subtle: #1c2128;
+  --color-hover: #21262d;
+  --color-segment: #21262d;
+  --color-text: #e6edf3;
+  --color-text-secondary: #e6edf3;
+  --color-text-muted: #8b949e;
+  --color-heading-start: #58a6ff;
+  --color-heading-end: #bc8cff;
+  --color-accent: #58a6ff;
+  --color-accent-soft: rgba(88, 166, 255, 0.12);
+  --color-on-accent: #0d1117;
+  --color-selected: #58a6ff;
+  --color-on-selected: #0d1117;
+  --color-focus: #58a6ff;
+  --color-border: #30363d;
+  --color-border-subtle: #21262d;
+  --color-border-control: #484f58;
+  --color-border-map: #e6edf3;
+  --color-border-warning: #e68a00;
+  --color-success: #3fb950;
+  --color-warning: #ffa726;
+  --color-warning-soft: rgba(230, 138, 0, 0.2);
+  --color-danger: #f85149;
+  --color-warm: #f0883e;
+  --color-warm-soft: rgba(230, 138, 0, 0.2);
+  --color-snow: #91bfff;
+  --color-snow-soft: rgba(105, 165, 255, 0.15);
+  --color-rain: #57d957;
+  --color-rain-soft: rgba(0, 166, 0, 0.15);
+  --color-ice: #ff8ec4;
+  --color-ice-soft: rgba(255, 105, 180, 0.15);
+  --color-map-bg: #1c2128;
+  --color-label-bg: rgba(13, 17, 23, 0.92);
+  --color-state-vt: #238636;
+  --color-state-nh: #1f6feb;
+  --color-state-me: #da3633;
+  --color-state-ny: #8957e5;
+  --color-media: #0d1117;
+  --color-media-text: #e6edf3;
+  --color-scrim: rgba(0, 0, 0, 0.8);
+  --color-overlay-base: rgba(13, 17, 23, 0.85);
+  --color-overlay-summit: rgba(13, 17, 23, 0.85);
+  --color-overlay-depth: rgba(13, 17, 23, 0.85);
+  --color-overlay-base-text: #79c0ff;
+  --color-overlay-summit-text: #d2a8ff;
+  --color-map-heli: #c2410c;
+  --color-map-cat: #0369a1;
+  --color-map-midweek: #2563eb;
+  --color-map-weekend: #047857;
+  --color-map-mixed: #7c3aed;
+  --color-map-inactive: #64748b;
+  --color-map-text: #ffffff;
+  --color-state-ct: #f78166;
+  --color-state-ma: #9b59b6;
+  --color-state-qc: #0055a4;
+  --color-state-other: #c2410c;
+  --color-state-text: #ffffff;
+  --color-state-ct-text: #0d1117;
+  --color-pass-epic: #c9372c;
+  --color-pass-ikon: #e68a00;
+  --color-pass-indy: #0f766e;
+  --color-pass-mc: #2e7d32;
+  --color-pass-text: #ffffff;
+  --color-pass-ikon-text: #0d1117;
+  --shadow-none: none;
+  --shadow-map: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f4f7fb;
+  --color-bg-sticky: rgba(244, 247, 251, 0.92);
+  --color-surface: #ffffff;
+  --color-subtle: #f8fafc;
+  --color-hover: #f1f5f9;
+  --color-segment: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-heading-start: #0f172a;
+  --color-heading-end: #0f172a;
+  --color-accent: #0369a1;
+  --color-accent-soft: #e0f2fe;
+  --color-on-accent: #ffffff;
+  --color-selected: #0f172a;
+  --color-on-selected: #ffffff;
+  --color-focus: #0369a1;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #e2e8f0;
+  --color-border-control: #cbd5e1;
+  --color-border-map: #ffffff;
+  --color-border-warning: #fcd34d;
+  --color-success: #047857;
+  --color-warning: #92400e;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-warm: #c2410c;
+  --color-warm-soft: #fff1e8;
+  --color-snow: #0369a1;
+  --color-snow-soft: #e0f2fe;
+  --color-rain: #047857;
+  --color-rain-soft: rgba(4, 120, 87, 0.12);
+  --color-ice: #be185d;
+  --color-ice-soft: rgba(190, 24, 93, 0.12);
+  --color-map-bg: #f1f5f9;
+  --color-label-bg: rgba(255, 255, 255, 0.85);
+  --color-state-vt: #0369a1;
+  --color-state-nh: #7c3aed;
+  --color-state-me: #be185d;
+  --color-state-ny: #0f766e;
+  --color-media: #0d1117;
+  --color-media-text: #e6edf3;
+  --color-scrim: rgba(0, 0, 0, 0.8);
+  --color-overlay-base: rgba(13, 17, 23, 0.85);
+  --color-overlay-summit: rgba(13, 17, 23, 0.85);
+  --color-overlay-depth: rgba(13, 17, 23, 0.85);
+  --color-overlay-base-text: #79c0ff;
+  --color-overlay-summit-text: #d2a8ff;
+  --color-map-heli: #c2410c;
+  --color-map-cat: #0369a1;
+  --color-map-midweek: #2563eb;
+  --color-map-weekend: #047857;
+  --color-map-mixed: #7c3aed;
+  --color-map-inactive: #64748b;
+  --color-map-text: #ffffff;
+  --color-state-ct: #f78166;
+  --color-state-ma: #9b59b6;
+  --color-state-qc: #0055a4;
+  --color-state-other: #c2410c;
+  --color-state-text: #ffffff;
+  --color-state-ct-text: #0d1117;
+  --color-pass-epic: #c9372c;
+  --color-pass-ikon: #e68a00;
+  --color-pass-indy: #0f766e;
+  --color-pass-mc: #2e7d32;
+  --color-pass-text: #ffffff;
+  --color-pass-ikon-text: #0d1117;
+  --shadow-none: none;
+  --shadow-map: 0 2px 6px rgba(15, 23, 42, 0.25);
+  --shadow-raised: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+
+/* Shared interaction rules. */
+:where(a[href], button, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+:where(.toolbar, .pills-row, .inspector, .controls, .list, .map-shell, .card, #ne-multi) :where(a[href], button, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset-inset);
+}
+.pin-wrap:focus-visible { outline: none; }
+.pin-wrap:focus-visible .pin {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+:where(button, a[href], select, summary, [role="button"]) { cursor: pointer; }
+
+/* Expanded hit areas: keep the compact visible size. */
+.ds-hit{position:relative;isolation:isolate}
+.pin.ds-hit{position:absolute}
+.ds-hit::before{
+ content:"";position:absolute;box-sizing:border-box;
+ left:var(--hit-left);top:var(--hit-top);
+ width:var(--hit-width);height:var(--hit-height);
+ background:transparent;z-index:-1;
+}
+
+*{margin:var(--space-0);padding:var(--space-0);box-sizing:border-box}
+body{background:var(--color-bg);color:var(--color-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+header{text-align:center;padding:var(--space-32) var(--space-20) var(--space-16);border-bottom:var(--border-subtle)}
 header h1{font-size:1.8rem;font-weight:700;letter-spacing:-0.5px}
-header h1 span.accent{background:linear-gradient(135deg,#58a6ff,#bc8cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-header p{color:#8b949e;margin-top:6px;font-size:0.85rem}
-.header-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:12px}
-.refresh-label{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#8b949e}
-.refresh-label select{font:inherit;padding:4px 8px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;cursor:pointer}
-.refresh-label select:hover{border-color:#58a6ff}
-.btn-refresh{font:inherit;padding:5px 14px;background:rgba(88,166,255,.12);border:1px solid #58a6ff;border-radius:8px;color:#58a6ff;cursor:pointer;font-weight:600;font-size:.82rem;transition:all .15s}
-.btn-refresh:hover{background:#58a6ff;color:#0d1117}
-#updated{color:#484f58;font-size:0.72rem;margin-top:6px}
-.controls{text-align:center;padding:8px 12px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;position:sticky;top:0;z-index:50;background:#0d1117;border-bottom:1px solid #21262d;backdrop-filter:blur(8px);background:rgba(13,17,23,.92);align-items:center}
-.filter-btn{background:#21262d;border:1px solid #30363d;color:#8b949e;padding:3px 9px;border-radius:16px;cursor:pointer;font-size:0.7rem;transition:all .2s;white-space:nowrap}
-.filter-btn:hover,.filter-btn.active{background:#30363d;color:#e6edf3;border-color:#58a6ff}
-.pill-sep{width:1px;height:18px;background:#30363d;margin:0 3px;flex-shrink:0}
-/* Pass pill colors */
-.filter-btn.pass-epic{border-color:#c9372c}.filter-btn.pass-epic.active,.filter-btn.pass-epic:hover{background:rgba(201,55,44,.25);border-color:#ef5350;color:#ef5350}
-.filter-btn.pass-ikon{border-color:#e68a00}.filter-btn.pass-ikon.active,.filter-btn.pass-ikon:hover{background:rgba(230,138,0,.2);border-color:#ffa726;color:#ffa726}
-.filter-btn.pass-indy{border-color:#1a9988}.filter-btn.pass-indy.active,.filter-btn.pass-indy:hover{background:rgba(26,153,136,.2);border-color:#26c6da;color:#26c6da}
-.filter-btn.pass-mc{border-color:#388e3c}.filter-btn.pass-mc.active,.filter-btn.pass-mc:hover{background:rgba(56,142,60,.2);border-color:#66bb6a;color:#66bb6a}
-/* Pass badge in card header */
-.pass-badge{font-size:.55rem;padding:1px 5px;border-radius:3px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
-.pass-badge.epic{background:#c9372c;color:#fff}
-.pass-badge.ikon{background:#e68a00;color:#fff}
-.pass-badge.indy{background:#1a9988;color:#fff}
-.pass-badge.mc{background:#388e3c;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;padding:20px;max-width:1800px;margin:0 auto}
-@media(max-width:480px){.grid{grid-template-columns:1fr;padding:12px}}
-.card{background:#161b22;border:1px solid #30363d;border-radius:10px;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.card-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#1c2128;border-bottom:1px solid #30363d}
-.card-head h3{font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-head .meta{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:8px}
-.badge{font-size:.68rem;padding:2px 8px;border-radius:10px;font-weight:700}
-.provider{font-size:.62rem;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:#8b949e;font-family:monospace}
-.dist-tag{font-size:.58rem;color:#8b949e;font-family:monospace}
-.VT{background:#238636;color:#fff}.NH{background:#1f6feb;color:#fff}.ME{background:#da3633;color:#fff}.NY{background:#8957e5;color:#fff}.CT{background:#f78166;color:#000}.MA{background:#9b59b6;color:#fff}.QC{background:#0055a4;color:#fff}
-/* Webcam feed */
-.cam-feed{position:relative;aspect-ratio:16/10;background:#0d1117;overflow:hidden}
-.cam-feed img{display:block;width:100%;height:100%;object-fit:cover;background:#111}
-.cam-feed iframe{display:block;width:100%;height:100%;border:none}
-.cam-feed .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#131a27 0%,#0d1117 100%);color:#484f58;font-size:.85rem;gap:8px}
-.cam-feed .placeholder.error{color:#f85149}
-.cam-feed .placeholder a{color:#58a6ff;text-decoration:none;font-size:.78rem;padding:6px 16px;border:1px solid rgba(88,166,255,.3);border-radius:6px;transition:all .2s}
-.cam-feed .placeholder a:hover{background:rgba(88,166,255,.15)}
-/* Temp overlay on webcam */
-.temp-overlay{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:6px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));z-index:2;pointer-events:none}
-.temp-pill{font-weight:600;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px);display:flex;align-items:center;gap:4px;font-size:.7rem}
-.temp-pill.base{background:rgba(56,139,253,.3);color:#79c0ff}
-.temp-pill.summit{background:rgba(188,140,255,.3);color:#d2a8ff}
-.temp-pill.depth{background:rgba(255,255,255,.15);color:#e6edf3}
+header h1 span.accent{background:linear-gradient(135deg,var(--color-heading-start),var(--color-heading-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--color-text-muted);margin-top:var(--space-4);font-size:0.85rem}
+.header-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-12);margin-top:var(--space-12)}
+.refresh-label{display:flex;align-items:center;gap:var(--space-4);font-size:.82rem;color:var(--color-text-muted)}
+.refresh-label select{font:inherit;padding:var(--space-4) var(--space-8);background:var(--color-surface);border:var(--border-control);border-radius:var(--radius-md);color:var(--color-text);cursor:pointer}
+.btn-refresh,.btn-clear,.btn-retry{font:inherit;padding:var(--space-4) var(--space-12);background:var(--color-accent-soft);border:var(--border-width) var(--border-style) var(--color-accent);border-radius:var(--radius-md);color:var(--color-accent);cursor:pointer;font-weight:600;font-size:.82rem}
+.btn-retry{margin-top:var(--space-8)}
+#updated,.refresh-status,.distance-note{color:var(--color-text-muted);font-size:0.72rem;margin-top:var(--space-4)}
+.distance-note{font-size:0.85rem}
+.controls{text-align:center;padding:var(--space-12);display:flex;justify-content:center;gap:var(--space-8);flex-wrap:wrap;position:sticky;top:var(--space-0);z-index:50;border-bottom:var(--border-subtle);backdrop-filter:blur(8px);background:var(--color-bg-sticky);align-items:center}
+.filter-btn{background:var(--color-segment);border:var(--border-control);color:var(--color-text-muted);padding:var(--space-2) var(--space-8);border-radius:var(--radius-pill);cursor:pointer;font-size:0.7rem;white-space:nowrap}
+.filter-btn.active{background:var(--color-selected);color:var(--color-on-selected);border-color:var(--color-selected)}
+.pill-sep{width:var(--border-width);height:var(--space-16);background:var(--color-border);margin:var(--space-0) var(--space-2);flex-shrink:0}
+.pass-badge{font-size:.55rem;padding:var(--space-0) var(--space-4);border-radius:var(--radius-sm);font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.pass-badge.epic{background:var(--color-pass-epic);color:var(--color-pass-text)}
+.pass-badge.ikon{background:var(--color-pass-ikon);color:var(--color-pass-ikon-text)}
+.pass-badge.indy{background:var(--color-pass-indy);color:var(--color-pass-text)}
+.pass-badge.mc{background:var(--color-pass-mc);color:var(--color-pass-text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:var(--space-16);padding:var(--space-20);max-width:1800px;margin:var(--space-0) auto}
+@media(max-width:480px){.grid{grid-template-columns:1fr;padding:var(--space-12)}}
+.card{background:var(--color-surface);border:var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-none)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-8);padding:var(--space-8) var(--space-12);background:var(--color-subtle);border-bottom:var(--border)}
+.card-head h3{font-size:.92rem;font-weight:600;white-space:normal;overflow-wrap:break-word;min-width:0;flex:1 1 auto}
+.card-head .meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-4);flex-shrink:1;margin-left:var(--space-8);max-width:100%}
+@media(max-width:600px){
+  .card-head{flex-wrap:wrap}
+  .card-head h3{flex:1 1 100%}
+  .card-head .meta{margin-left:var(--space-0);justify-content:flex-start;width:100%}
+}
+.badge{font-size:.68rem;padding:var(--space-2) var(--space-8);border-radius:var(--radius-sm);font-weight:700}
+.provider{font-size:.62rem;padding:var(--space-2) var(--space-4);border-radius:var(--radius-sm);background:var(--color-hover);color:var(--color-text-muted);font-family:monospace}
+.dist-tag{font-size:.58rem;color:var(--color-text-muted);font-family:monospace}
+.VT{background:var(--color-state-vt);color:var(--color-state-text)}
+.NH{background:var(--color-state-nh);color:var(--color-state-text)}
+.ME{background:var(--color-state-me);color:var(--color-state-text)}
+.NY{background:var(--color-state-ny);color:var(--color-state-text)}
+.CT{background:var(--color-state-ct);color:var(--color-state-ct-text)}
+.MA{background:var(--color-state-ma);color:var(--color-state-text)}
+.QC{background:var(--color-state-qc);color:var(--color-state-text)}
+.cam-feed{position:relative;aspect-ratio:16/10;background:var(--color-media);overflow:hidden}
+.cam-feed img{display:block;width:100%;height:100%;object-fit:cover;background:var(--color-media)}
+.cam-feed iframe{display:block;width:100%;height:100%;border:var(--border-width-none)}
+.cam-feed .placeholder{position:absolute;inset:var(--space-0);display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--color-surface) 0%,var(--color-bg) 100%);color:var(--color-text-muted);font-size:.85rem;gap:var(--space-8);padding:var(--space-12);text-align:center}
+.cam-feed .placeholder.error{color:var(--color-danger)}
+.temp-overlay{position:absolute;bottom:var(--space-0);left:var(--space-0);right:var(--space-0);display:flex;justify-content:space-between;align-items:flex-end;padding:var(--space-4) var(--space-8);background:linear-gradient(transparent,var(--color-scrim));z-index:2;pointer-events:none}
+.temp-pill{font-weight:600;padding:var(--space-2) var(--space-8);border-radius:var(--radius-md);backdrop-filter:blur(4px);display:flex;align-items:center;gap:var(--space-4);font-size:.7rem}
+.temp-pill.base{background:var(--color-overlay-base);color:var(--color-overlay-base-text)}
+.temp-pill.summit{background:var(--color-overlay-summit);color:var(--color-overlay-summit-text)}
+.temp-pill.depth{background:var(--color-overlay-depth);color:var(--color-media-text)}
 .temp-pill .lbl{font-size:.55rem;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
 .temp-pill .deg{font-size:.88rem;font-weight:700}
-.cam-updated{padding:3px 14px;font-size:.65rem;color:#484f58;font-family:monospace;border-top:1px solid #21262d}
-/* Forecast strip — scrollable */
-.forecast-strip{display:flex;border-top:1px solid #30363d;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#30363d transparent}
-.forecast-strip::-webkit-scrollbar{height:4px}
-.forecast-strip::-webkit-scrollbar-thumb{background:#30363d;border-radius:2px}
-.fday{flex:0 0 calc(100% / 6.5);min-width:0;padding:6px 2px 5px;text-align:center;border-right:1px solid #21262d;position:relative;scroll-snap-align:start}
-.fday:last-child{border-right:none}
-.fday.today{background:rgba(56,139,253,.08)}
-.fday .dt{font-size:.6rem;color:#8b949e;text-transform:uppercase;line-height:1.3}
-.fday .temps{font-size:.68rem;margin:2px 0;font-weight:600}
-.fday .temps .hi{color:#f0883e}.fday .temps .lo{color:#8b949e}
-.fday .precip-row{display:flex;align-items:center;justify-content:center;gap:2px;font-size:.68rem;font-weight:700;margin:1px 0;padding:1px 3px;border-radius:3px}
-.fday .precip-row.snow{background:rgba(105,165,255,.15);color:#91bfff}
-.fday .precip-row.rain{background:rgba(0,166,0,.15);color:#57d957}
-.fday .precip-row.ice{background:rgba(255,105,180,.15);color:#ff8ec4}
-.fday .precip-row.none{color:#393f47}
-.fday .tag{font-size:.5rem;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-.tag-past{color:#8b949e}.tag-today{color:#3fb950}.tag-fcast{color:#58a6ff}
-.loading-strip{display:flex;align-items:center;justify-content:center;padding:18px;border-top:1px solid #30363d;color:#484f58;font-size:.78rem;gap:8px}
-.loading-strip .spinner{width:14px;height:14px;border:2px solid #30363d;border-top-color:#58a6ff;border-radius:50%;animation:spin .8s linear infinite}
+.cam-updated{padding:var(--space-2) var(--space-12);font-size:.65rem;color:var(--color-text-muted);font-family:monospace;border-top:var(--border-subtle)}
+.card-link{padding:var(--space-8) var(--space-12);border-top:var(--border-subtle);text-align:center}
+.card-link a{color:var(--color-accent);text-decoration:none;font-size:.78rem}
+.forecast-wrap{position:relative}
+.forecast-wrap::after{content:"";position:absolute;top:var(--space-0);right:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to right,transparent,var(--color-surface))}
+.forecast-strip{display:flex;border-top:var(--border);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}
+.forecast-strip::-webkit-scrollbar{height:var(--space-4)}
+.forecast-strip::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:var(--radius-sm)}
+.fday{flex:0 0 calc(100% / 6.5);min-width:0;padding:var(--space-4) var(--space-2) var(--space-4);text-align:center;border-right:var(--border-subtle);position:relative;scroll-snap-align:start}
+.fday:last-child{border-right:var(--border-width-none)}
+.fday.today{background:var(--color-accent-soft)}
+.fday .dt{font-size:.6rem;color:var(--color-text-muted);text-transform:uppercase;line-height:1.3}
+.fday .temps{font-size:.68rem;margin:var(--space-2) var(--space-0);font-weight:600}
+.fday .temps .hi{color:var(--color-warm)}.fday .temps .lo{color:var(--color-text-muted)}
+.fday .precip-row{display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-size:.68rem;font-weight:700;margin:var(--space-0);padding:var(--space-0) var(--space-2);border-radius:var(--radius-sm)}
+.fday .precip-row.snow{background:var(--color-snow-soft);color:var(--color-snow)}
+.fday .precip-row.rain{background:var(--color-rain-soft);color:var(--color-rain)}
+.fday .precip-row.ice{background:var(--color-ice-soft);color:var(--color-ice)}
+.fday .precip-row.none{color:var(--color-text-muted)}
+.fday .tag{font-size:.5rem;text-transform:uppercase;letter-spacing:.4px;margin-top:var(--space-2)}
+.tag-past{color:var(--color-text-muted)}.tag-today{color:var(--color-success)}.tag-fcast{color:var(--color-accent)}
+.loading-strip{display:flex;align-items:center;justify-content:center;padding:var(--space-16);border-top:var(--border);color:var(--color-text-muted);font-size:.78rem;gap:var(--space-8)}
+.loading-strip .spinner{width:14px;height:14px;border:var(--border-width-strong) var(--border-style) var(--color-border);border-top-color:var(--color-accent);border-radius:var(--radius-round);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.error-strip{padding:12px;text-align:center;border-top:1px solid #30363d;color:#f85149;font-size:.75rem}
-footer{text-align:center;padding:28px;color:#484f58;font-size:.78rem;border-top:1px solid #21262d}
-footer a{color:#58a6ff;text-decoration:none}
+.error-strip{padding:var(--space-12);text-align:center;border-top:var(--border);color:var(--color-danger);font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:var(--space-8)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-12);padding:var(--space-32) var(--space-20);text-align:center;color:var(--color-text)}
+.empty-state[hidden]{display:none}
+.empty-state p{color:var(--color-text);font-size:0.85rem}
+footer{text-align:center;padding:var(--space-32);color:var(--color-text-muted);font-size:.78rem;border-top:var(--border-subtle)}
+footer a{color:var(--color-accent);text-decoration:none}
+.legend-snow{color:var(--color-snow)}
+.legend-rain{color:var(--color-rain)}
+.legend-ice{color:var(--color-ice)}
+@media (hover: hover) {
+  .refresh-label select:hover{border-color:var(--color-accent);background:var(--color-hover)}
+  .btn-refresh:hover,.btn-clear:hover,.btn-retry:hover{background:var(--color-accent);color:var(--color-on-accent)}
+  .filter-btn:hover{background:var(--color-hover);color:var(--color-text);border-color:var(--color-border-control)}
+  .filter-btn.active:hover{background:var(--color-selected);color:var(--color-on-selected);border-color:var(--color-selected)}
+  .card-link a:hover,footer a:hover{color:var(--color-text)}
+}
 </style>
 </head>
 <body>
 <header>
 <h1><span class="accent">Northeast Ski Webcams</span> & Snow Forecast</h1>
-<p>Live webcam feeds + 6-day forecast with precip type, hi/lo temps & current conditions</p>
+<p>Live webcam feeds + 3 past days and 14 forecast days with precip type, hi/lo temps & current conditions</p>
 <div class="header-actions">
   <label class="refresh-label">
     <span>Refresh images every</span>
@@ -101,16 +324,22 @@ footer a{color:#58a6ff;text-decoration:none}
       <option value="600000">10 min</option>
     </select>
   </label>
-  <button type="button" id="refreshNow" class="btn-refresh">Refresh now</button>
+  <button type="button" id="refreshNow" class="btn-refresh">Refresh images</button>
 </div>
+<div id="refreshStatus" class="refresh-status" aria-live="polite"></div>
 <div id="updated"></div>
+<p class="distance-note" id="distanceNote">Distances load from your approximate location.</p>
 </header>
 <div class="controls" id="controls"></div>
+<div class="empty-state" id="emptyState" hidden>
+  <p>No resorts match these filters.</p>
+  <button type="button" id="clearFilters" class="btn-clear">Clear filters</button>
+</div>
 <div class="grid" id="grid"></div>
 <footer>
 Image cams refresh automatically &middot;
 Weather data from <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> &middot;
-NWS-style precip colors: <span style="color:#91bfff">Snow</span> / <span style="color:#57d957">Rain</span> / <span style="color:#ff8ec4">Ice/Mix</span>
+NWS-style precip colors: <span class="legend-snow">Snow</span> / <span class="legend-rain">Rain</span> / <span class="legend-ice">Ice/Mix</span>
 </footer>
 
 <script>
@@ -497,6 +726,8 @@ let activePassFilter = null;
 let refreshMs = 300000;
 let refreshIntervalId = null;
 let drivingDistances = {}; // index -> miles
+let distanceMode = "driving";
+let distanceOrigin = "your approximate location";
 
 // --- Controls ---
 function buildControls() {
@@ -509,10 +740,14 @@ function buildControls() {
     b.textContent = s;
     b.dataset.filter = s;
     b.dataset.group = "state";
-    if (s !== "ALL") b.classList.add(s);
+    b.setAttribute("aria-pressed", s === "ALL" ? "true" : "false");
     b.onclick = () => {
       activeStateFilter = s;
-      document.querySelectorAll('.filter-btn[data-group="state"]').forEach(x => x.classList.toggle("active", x.dataset.filter === s));
+      document.querySelectorAll('.filter-btn[data-group="state"]').forEach(x => {
+        const on = x.dataset.filter === s;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       applyFilters();
     };
     c.appendChild(b);
@@ -530,14 +765,20 @@ function buildControls() {
     b.textContent = PASS_ICONS[p] + " " + PASS_LABELS[p];
     b.dataset.filter = p;
     b.dataset.group = "pass";
+    b.setAttribute("aria-pressed", "false");
     b.onclick = () => {
       if (activePassFilter === p) {
         activePassFilter = null;
         b.classList.remove("active");
+        b.setAttribute("aria-pressed", "false");
       } else {
         activePassFilter = p;
-        document.querySelectorAll('.filter-btn[data-group="pass"]').forEach(x => x.classList.remove("active"));
+        document.querySelectorAll('.filter-btn[data-group="pass"]').forEach(x => {
+          x.classList.remove("active");
+          x.setAttribute("aria-pressed", "false");
+        });
         b.classList.add("active");
+        b.setAttribute("aria-pressed", "true");
       }
       applyFilters();
     };
@@ -546,11 +787,32 @@ function buildControls() {
 }
 
 function applyFilters() {
+  let visible = 0;
   document.querySelectorAll(".card").forEach(card => {
     const stateOk = activeStateFilter === "ALL" || card.dataset.state === activeStateFilter;
     const passOk = !activePassFilter || card.dataset.pass.split(" ").includes(activePassFilter);
-    card.style.display = (stateOk && passOk) ? "" : "none";
+    const show = stateOk && passOk;
+    card.hidden = !show;
+    if (show) visible += 1;
   });
+  const empty = document.getElementById("emptyState");
+  empty.hidden = visible !== 0;
+  if (typeof applyHitAreas === "function") applyHitAreas();
+}
+
+function clearFilters() {
+  activeStateFilter = "ALL";
+  activePassFilter = null;
+  document.querySelectorAll('.filter-btn[data-group="state"]').forEach(x => {
+    const on = x.dataset.filter === "ALL";
+    x.classList.toggle("active", on);
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.querySelectorAll('.filter-btn[data-group="pass"]').forEach(x => {
+    x.classList.remove("active");
+    x.setAttribute("aria-pressed", "false");
+  });
+  applyFilters();
 }
 
 function bustUrl(url) {
@@ -604,7 +866,7 @@ function buildGrid() {
       img.onerror = function() {
         const ph = document.createElement("div");
         ph.className = "placeholder error";
-        ph.innerHTML = `Webcam unavailable<a href="${esc(m.webcamPage)}" target="_blank" rel="noopener">View on resort site</a>`;
+        ph.innerHTML = `<span>Webcam unavailable</span>`;
         feed.appendChild(ph);
         img.remove();
       };
@@ -616,7 +878,7 @@ function buildGrid() {
     } else {
       const ph = document.createElement("div");
       ph.className = "placeholder";
-      ph.innerHTML = `<span>No direct feed available</span><a href="${esc(m.webcamPage)}" target="_blank" rel="noopener">Open resort webcam page</a>`;
+      ph.innerHTML = `<span>No direct feed available</span>`;
       feed.appendChild(ph);
     }
 
@@ -641,10 +903,24 @@ function buildGrid() {
     forecastDiv.id = "forecast-" + i;
     forecastDiv.innerHTML = '<div class="spinner"></div>Loading forecast...';
 
+    const linkRow = document.createElement("div");
+    linkRow.className = "card-link";
+    const resortLink = document.createElement("a");
+    resortLink.href = m.webcamPage;
+    resortLink.target = "_blank";
+    resortLink.rel = "noopener";
+    resortLink.textContent = "View resort webcam";
+    linkRow.appendChild(resortLink);
+
+    const forecastWrap = document.createElement("div");
+    forecastWrap.className = "forecast-wrap";
+    forecastWrap.appendChild(forecastDiv);
+
     card.appendChild(head);
     card.appendChild(feed);
     if (updatedDiv) card.appendChild(updatedDiv);
-    card.appendChild(forecastDiv);
+    card.appendChild(linkRow);
+    card.appendChild(forecastWrap);
     grid.appendChild(card);
   });
 }
@@ -672,8 +948,26 @@ function observeCards() {
 
 // --- Image Refresh ---
 function refreshAllImages() {
-  document.querySelectorAll(".cam-feed img").forEach(img => {
-    if (img.dataset.originalUrl) img.src = bustUrl(img.dataset.originalUrl);
+  const status = document.getElementById("refreshStatus");
+  const imgs = Array.from(document.querySelectorAll(".cam-feed img")).filter(img => img.dataset.originalUrl);
+  if (!imgs.length) {
+    status.textContent = "Image refresh finished at " + formatTime(Date.now()) + " (no image cameras on this page)";
+    return Promise.resolve();
+  }
+  status.textContent = "Refreshing image cameras...";
+  return Promise.all(imgs.map(img => new Promise(resolve => {
+    const done = () => {
+      clearTimeout(timer);
+      img.removeEventListener("load", done);
+      img.removeEventListener("error", done);
+      resolve();
+    };
+    const timer = setTimeout(done, 8000);
+    img.addEventListener("load", done);
+    img.addEventListener("error", done);
+    img.src = bustUrl(img.dataset.originalUrl);
+  }))).then(() => {
+    status.textContent = "Image refresh finished at " + formatTime(Date.now());
   });
 }
 function startRefreshInterval() {
@@ -685,6 +979,7 @@ document.getElementById("refreshInterval").addEventListener("change", function()
   startRefreshInterval();
 });
 document.getElementById("refreshNow").addEventListener("click", refreshAllImages);
+document.getElementById("clearFilters").addEventListener("click", clearFilters);
 
 // --- Driving Distance (background) ---
 function haversineMiles(lat1, lon1, lat2, lon2) {
@@ -695,22 +990,40 @@ function haversineMiles(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function distanceLabel(miles) {
+  const mode = distanceMode === "driving" ? "drive" : "straight-line";
+  const from = distanceOrigin === "your approximate location" ? "you" : "NYC";
+  return miles + " mi " + mode + " from " + from;
+}
+
+function updateDistanceNote() {
+  const note = document.getElementById("distanceNote");
+  if (!note) return;
+  if (distanceMode === "driving") {
+    note.textContent = "Distances are driving miles from " + distanceOrigin + ".";
+  } else {
+    note.textContent = "Distances are straight-line miles from " + distanceOrigin + ".";
+  }
+}
+
 async function loadDrivingDistances() {
+  let userLat = 40.7128, userLon = -74.0060;
+  distanceOrigin = "New York City";
   try {
-    // Get user's approximate location via IP
-    let userLat, userLon;
-    try {
-      const geo = await fetch("https://ipapi.co/json/");
-      const geoData = await geo.json();
+    const geo = await fetch("https://ipapi.co/json/");
+    const geoData = await geo.json();
+    if (geoData && geoData.latitude != null && geoData.longitude != null) {
       userLat = geoData.latitude;
       userLon = geoData.longitude;
-    } catch {
-      // Fallback: NYC
-      userLat = 40.7128;
-      userLon = -74.0060;
+      distanceOrigin = "your approximate location";
     }
+  } catch {
+    userLat = 40.7128;
+    userLon = -74.0060;
+    distanceOrigin = "New York City";
+  }
 
-    // Deduplicate coordinates for OSRM call
+  try {
     const uniqueCoords = [];
     const coordMap = {};
     MOUNTAINS.forEach((m, i) => {
@@ -721,7 +1034,6 @@ async function loadDrivingDistances() {
       }
     });
 
-    // Build OSRM table request: user location first, then all unique mountain coords
     const coords = `${userLon},${userLat};` + uniqueCoords.map(c => `${c.lon},${c.lat}`).join(";");
     const osrmUrl = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=distance`;
 
@@ -729,35 +1041,37 @@ async function loadDrivingDistances() {
     const data = await resp.json();
 
     if (data.code === "Ok" && data.distances && data.distances[0]) {
-      const distRow = data.distances[0]; // distances from user to each destination
+      const distRow = data.distances[0];
       MOUNTAINS.forEach((m, i) => {
         const key = m.lat + "," + m.lon;
         const idx = coordMap[key];
-        const meters = distRow[idx + 1]; // +1 because index 0 is user
+        const meters = distRow[idx + 1];
         if (meters != null) {
-          drivingDistances[i] = Math.round(meters / 1609.34); // meters to miles
+          drivingDistances[i] = Math.round(meters / 1609.34);
         }
       });
+      distanceMode = "driving";
     } else {
       throw new Error("OSRM failed");
     }
   } catch {
-    // Fallback: straight-line from estimated or NYC location
-    const fallbackLat = 40.7128, fallbackLon = -74.0060;
     MOUNTAINS.forEach((m, i) => {
-      drivingDistances[i] = Math.round(haversineMiles(fallbackLat, fallbackLon, m.lat, m.lon));
+      drivingDistances[i] = Math.round(haversineMiles(userLat, userLon, m.lat, m.lon));
     });
+    distanceMode = "straight-line";
   }
 
-  // Update distance tags on cards
+  updateDistanceNote();
   MOUNTAINS.forEach((m, i) => {
     const el = document.getElementById("dist-" + i);
     if (el && drivingDistances[i] != null) {
-      el.textContent = drivingDistances[i] + " mi";
+      el.textContent = distanceLabel(drivingDistances[i]);
+      el.title = distanceMode === "driving"
+        ? "Driving distance from " + distanceOrigin
+        : "Straight-line distance from " + distanceOrigin;
     }
   });
 
-  // Re-sort cards by driving distance
   sortCardsByDistance();
 }
 
@@ -809,7 +1123,7 @@ function mmToIn(mm) { return mm != null ? mm / 25.4 : 0; }
 function renderForecast(index, data) {
   const el = document.getElementById("forecast-" + index);
   const daily = data.daily;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const todayIdx = daily.time.indexOf(today);
   let html = "";
 
@@ -886,7 +1200,33 @@ function renderTempOverlay(index, baseTemp, summitTemp, baseDepth, summitDepth) 
 function renderError(index, msg) {
   const el = document.getElementById("forecast-" + index);
   el.className = "error-strip";
-  el.textContent = "Forecast unavailable: " + msg;
+  el.innerHTML = "";
+  const text = document.createElement("span");
+  text.textContent = "Forecast unavailable: " + msg;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "btn-retry";
+  retry.textContent = "Retry";
+  retry.addEventListener("click", () => loadForecastFor(index));
+  el.appendChild(text);
+  el.appendChild(retry);
+}
+
+async function loadForecastFor(index) {
+  const m = MOUNTAINS[index];
+  const el = document.getElementById("forecast-" + index);
+  el.className = "loading-strip";
+  el.innerHTML = '<div class="spinner"></div>Loading forecast...';
+  try {
+    const data = await fetchForecast(m.lat, m.lon);
+    renderForecast(index, data);
+    const baseTemp = data.current ? data.current.temperature_2m : null;
+    const baseDepth = data.current && data.current.snow_depth != null ? Math.round(data.current.snow_depth * 39.37) : null;
+    const summitData = await fetchSummitData(m.lat, m.lon, m.summitElev);
+    renderTempOverlay(index, baseTemp, summitData.temp, baseDepth, summitData.depth);
+  } catch (e) {
+    renderError(index, e.message);
+  }
 }
 
 async function loadAllForecasts() {
@@ -929,6 +1269,187 @@ async function loadAllForecasts() {
     "Loaded: " + new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET";
 }
 
+function computeHitAreas(){
+ const target=innerWidth<=600?44:36;
+ const targetW=innerWidth<=600?44:24;
+ const selector='a[href],button,input:not([type=hidden]),select,textarea,summary,[role="button"]';
+ const items=[],obstacles=[];
+ const rect=e=>{const r=e.getBoundingClientRect();return {l:r.left+scrollX,r:r.right+scrollX,t:r.top+scrollY,b:r.bottom+scrollY};};
+ const overlap=(a,b)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>0.25&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>0.25;
+ document.querySelectorAll(".leaflet-control,.pin-dot").forEach(e=>{
+   if(e.checkVisibility()){const r=rect(e);if(r.r>r.l&&r.b>r.t)obstacles.push({el:e,base:r,box:{...r},fixed:true});}
+ });
+ for(const el of document.querySelectorAll(selector)){
+   if(el.closest(".leaflet-control"))continue;
+   const e=el.matches(".pin-wrap")?el.querySelector(".pin"):el;
+   if(!e||!e.checkVisibility())continue;
+   const r=rect(e);if(r.r-r.l<=0||r.b-r.t<=0)continue;
+   const cs=getComputedStyle(e),p=e.parentElement;
+   const inline=e.tagName==="A"&&cs.display==="inline"&&p&&[...p.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>2);
+   items.push({el:e,base:r,box:{...r},fixed:inline});
+ }
+ const all=items.concat(obstacles);
+ for(const a of items){
+   if(a.fixed)continue;
+   const b=a.base;
+   let clip={l:0,r:document.documentElement.clientWidth,t:-Infinity,b:Infinity};
+   for(let p=a.el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+     const s=getComputedStyle(p),r=rect(p);
+     r.l+=(parseFloat(s.borderLeftWidth)||0);r.r-=(parseFloat(s.borderRightWidth)||0);
+     r.t+=(parseFloat(s.borderTopWidth)||0);r.b-=(parseFloat(s.borderBottomWidth)||0);
+     if(s.overflowX!=="visible"){
+       // Keep offscreen horizontal content in a scroller measurable in its local strip.
+       if(p.matches(".toolbar,.pills-row")){
+         clip.t=Math.max(clip.t,r.t);clip.b=Math.min(clip.b,r.b);
+       }else{
+         clip.l=Math.max(clip.l,r.l);clip.r=Math.min(clip.r,r.r);
+       }
+     }
+     if(s.overflowY!=="visible"){
+       clip.t=Math.max(clip.t,r.t);clip.b=Math.min(clip.b,r.b);
+     }
+   }
+   // A partially visible control in a horizontal scroller retains its horizontal space.
+   if(a.el.closest(".toolbar,.pills-row")){clip.l=-Infinity;clip.r=Infinity;}
+   function axis(lo,hi,min,max,want){
+     const size=hi-lo;
+     if(size>=want)return [lo,hi];
+     min=Math.min(min,lo);max=Math.max(max,hi);
+     let a=Math.max(min,lo-(want-size)/2),z=Math.min(max,hi+(want-size)/2);
+     let missing=want-(z-a);
+     if(missing>0){const add=Math.min(missing,a-min);a-=add;missing-=add;}
+     if(missing>0){const add=Math.min(missing,max-z);z+=add;}
+     return [a,z];
+   }
+   [a.box.l,a.box.r]=axis(b.l,b.r,clip.l,clip.r,targetW);
+   [a.box.t,a.box.b]=axis(b.t,b.b,clip.t,clip.b,target);
+ }
+ const area=r=>Math.max(0,r.r-r.l)*Math.max(0,r.b-r.t);
+ function separate(a,b,dir,limit){
+   const x={...a.box},y={...b.box};
+   if(dir==="h"){x.r=Math.min(x.r,Math.max(a.base.r,limit));y.l=Math.max(y.l,Math.min(b.base.l,limit));}
+   if(dir==="v"){x.b=Math.min(x.b,Math.max(a.base.b,limit));y.t=Math.max(y.t,Math.min(b.base.t,limit));}
+   return [x,y];
+ }
+ for(let i=0;i<all.length;i++){
+   for(let j=i+1;j<all.length;j++){
+     const a=all[i],b=all[j];
+     if(a.fixed&&b.fixed)continue;
+     if(!overlap(a.box,b.box))continue;
+     const ma=a.el.closest(".leaflet-marker-icon"),mb=b.el.closest(".leaflet-marker-icon");
+     if(ma&&ma===mb)continue;
+     if(overlap(a.base,b.base)){
+       // Nested links may use additional space, but preserve most of the parent row.
+       const outer=a.el.contains(b.el)?a:b.el.contains(a.el)?b:null;
+       if(outer){
+         const inner=outer===a?b:a;
+         const limit={
+           l:Math.max(outer.base.l,inner.base.l-8),
+           r:Math.min(outer.base.r,inner.base.r+8),
+           t:outer.base.t,b:outer.base.b
+         };
+         inner.box={
+           l:Math.min(inner.base.l,Math.max(inner.box.l,limit.l)),
+           r:Math.max(inner.base.r,Math.min(inner.box.r,limit.r)),
+           t:Math.min(inner.base.t,Math.max(inner.box.t,limit.t)),
+           b:Math.max(inner.base.b,Math.min(inner.box.b,limit.b))
+         };
+         continue;
+       }
+       a.box={...a.base};b.box={...b.base};a.blocked=b.blocked=true;
+       continue;
+     }
+     const choices=[];
+     const ab=a.base,bb=b.base;
+     function addChoice(first,second,dir,gapStart,gapEnd){
+       let mid=(gapStart+gapEnd)/2;
+       const [x,y]=separate(first,second,dir,mid);
+       const loss=area(first.box)+area(second.box)-area(x)-area(y);
+       choices.push({first,second,x,y,loss});
+     }
+     if(ab.r<=bb.l+0.25)addChoice(a,b,"h",ab.r,Math.max(ab.r,bb.l));
+     if(bb.r<=ab.l+0.25)addChoice(b,a,"h",bb.r,Math.max(bb.r,ab.l));
+     if(ab.b<=bb.t+0.25)addChoice(a,b,"v",ab.b,Math.max(ab.b,bb.t));
+     if(bb.b<=ab.t+0.25)addChoice(b,a,"v",bb.b,Math.max(bb.b,ab.t));
+     if(!choices.length){a.box={...a.base};b.box={...b.base};continue;}
+     choices.sort((p,q)=>p.loss-q.loss);
+     const c=choices[0];
+     c.first.box=c.x;c.second.box=c.y;
+   }
+ }
+ let overlaps=0;
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+   if(overlap(items[i].box,items[j].box)&&!overlap(items[i].base,items[j].base))overlaps++;
+ }
+ return {items,overlaps,target,targetW};
+}
+
+function applyHitAreas(){
+ document.querySelectorAll(".ds-hit").forEach(e=>{
+   e.classList.remove("ds-hit");
+   for(const k of ["--hit-left","--hit-top","--hit-width","--hit-height"])e.style.removeProperty(k);
+ });
+ const result=computeHitAreas();
+ for(const a of result.items){
+   if(a.fixed)continue;
+   const b=a.base,h=a.box;
+   if(h.r-h.l<=b.r-b.l+0.1&&h.b-h.t<=b.b-b.t+0.1)continue;
+   const s=getComputedStyle(a.el);
+   a.el.classList.add("ds-hit");
+   a.el.style.setProperty("--hit-left",(h.l-b.l-(parseFloat(s.borderLeftWidth)||0)).toFixed(2)+"px");
+   a.el.style.setProperty("--hit-top",(h.t-b.t-(parseFloat(s.borderTopWidth)||0)).toFixed(2)+"px");
+   a.el.style.setProperty("--hit-width",Math.floor((h.r-h.l)*100)/100+"px");
+   a.el.style.setProperty("--hit-height",Math.floor((h.b-h.t)*100)/100+"px");
+ }
+ window.hitAreaResult=result;
+}
+
+function installHitAreas(){
+ let timer;
+ const schedule=()=>{clearTimeout(timer);timer=setTimeout(applyHitAreas,120);};
+ applyHitAreas();
+ addEventListener("resize",schedule);
+ new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","open"]});
+ document.addEventListener("click",schedule);
+ document.addEventListener("click",e=>{
+   if(e.__dsForwarded||!window.hitAreaResult)return;
+   const target=e.target;
+   if(!(target instanceof Element))return;
+   if(target.closest('a[href],button,input,select,textarea,summary,[role="button"],.leaflet-control'))return;
+   const x=e.clientX+scrollX,y=e.clientY+scrollY;
+   for(const a of window.hitAreaResult.items){
+     if(!a.el.isConnected||!a.el.classList.contains("ds-hit")||!a.el.checkVisibility())continue;
+     // Recompute current position in case a map or container has moved.
+     const r=a.el.getBoundingClientRect();
+     const l=r.left+scrollX+(a.box.l-a.base.l),t=r.top+scrollY+(a.box.t-a.base.t);
+     const right=l+(a.box.r-a.box.l),bottom=t+(a.box.b-a.box.t);
+     if(x<l||x>=right||y<t||y>=bottom)continue;
+     let clipped=false;
+     for(let p=a.el.parentElement;p;p=p.parentElement){
+       const cs=getComputedStyle(p);
+       if(cs.overflowX!=="visible"||cs.overflowY!=="visible"){
+         const pr=p.getBoundingClientRect();
+         if(e.clientX<pr.left+p.clientLeft||e.clientX>=pr.left+p.clientLeft+p.clientWidth||
+            e.clientY<pr.top+p.clientTop||e.clientY>=pr.top+p.clientTop+p.clientHeight){clipped=true;break;}
+       }
+     }
+     if(clipped)continue;
+     const sticky=target.closest("header,.controls,.top");
+     if(sticky&&!sticky.contains(a.el))continue;
+     const covering=a.el.closest?document.elementFromPoint(e.clientX,e.clientY):null;
+     if(covering&&covering.closest(".controls,.top")&&!covering.closest(".controls,.top").contains(a.el))continue;
+     e.preventDefault();e.stopImmediatePropagation();
+     a.el.focus({preventScroll:true});
+     if(a.el.tagName==="SELECT"){
+       try{a.el.showPicker();}catch(_){a.el.click();}
+     }else a.el.click();
+     return;
+   }
+ },true);
+ document.addEventListener("change",schedule);
+ for(const m of [typeof priceMap!=="undefined"?priceMap:null,typeof schedMap!=="undefined"?schedMap:null])if(m)m.on("moveend zoomend",schedule);
+}
+
 // --- Init ---
 buildControls();
 buildGrid();
@@ -936,6 +1457,7 @@ observeCards();
 loadAllForecasts();
 startRefreshInterval();
 loadDrivingDistances(); // runs in background, sorts when ready
+installHitAreas();
 </script>
 </body>
 </html>
