@@ -230,7 +230,14 @@ header p{color:var(--color-text-muted);margin-top:var(--space-4);font-size:14px;
 .btn-retry{margin-top:var(--space-8)}
 #updated,.refresh-status{color:var(--color-text-muted);font-size:12px;font-weight:400;margin-top:var(--space-4)}
 .distance-note{color:var(--color-text-muted);font-size:14px;font-weight:400;margin-top:var(--space-4)}
+html{scroll-padding-top:var(--controls-scroll-pad, 0px)}
 .controls{text-align:center;padding:var(--space-12);display:flex;justify-content:center;column-gap:var(--space-8);row-gap:var(--space-8);flex-wrap:wrap;position:sticky;top:var(--space-0);z-index:50;border-bottom:var(--border-subtle);backdrop-filter:blur(8px);background:var(--color-bg-sticky);align-items:center}
+@media(max-width:599px){
+  .controls{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .controls.can-scroll-right{mask-image:linear-gradient(to right,#000 calc(100% - var(--space-24)),transparent)}
+  .controls.can-scroll-left{mask-image:linear-gradient(to left,#000 calc(100% - var(--space-24)),transparent)}
+  .controls.can-scroll-left.can-scroll-right{mask-image:linear-gradient(to right,transparent,#000 var(--space-24),#000 calc(100% - var(--space-24)),transparent)}
+}
 @media(max-width:600px){.controls{row-gap:var(--space-24)}}
 .filter-btn:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset)}
 .forecast-strip:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset-inset)}
@@ -324,7 +331,7 @@ footer a{color:var(--color-accent);text-decoration:none;font-weight:600}
 <div class="header-actions">
   <label class="refresh-label">
     <span>Every</span>
-    <select id="refreshInterval">
+    <select id="refreshInterval" aria-label="Refresh images every">
       <option value="60000">1 min</option>
       <option value="120000">2 min</option>
       <option value="300000" selected>5 min</option>
@@ -772,7 +779,9 @@ function buildControls() {
         x.setAttribute("aria-pressed", on ? "true" : "false");
       });
       applyFilters();
+      revealFilter(b);
     };
+    b.addEventListener("focus", () => revealFilter(b));
     c.appendChild(b);
   });
 
@@ -805,9 +814,34 @@ function buildControls() {
         b.setAttribute("aria-pressed", "true");
       }
       applyFilters();
+      revealFilter(b);
     };
+    b.addEventListener("focus", () => revealFilter(b));
     c.appendChild(b);
   });
+  updateControlsFade();
+  updateScrollPadding();
+}
+
+function revealFilter(btn) {
+  if (!btn || innerWidth > 599) return;
+  btn.scrollIntoView({ inline: "nearest", block: "nearest" });
+  updateControlsFade();
+}
+
+function updateControlsFade() {
+  const bar = document.getElementById("controls");
+  if (!bar) return;
+  const moreRight = bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 1;
+  const moreLeft = bar.scrollLeft > 1;
+  bar.classList.toggle("can-scroll-right", innerWidth <= 599 && moreRight);
+  bar.classList.toggle("can-scroll-left", innerWidth <= 599 && moreLeft);
+}
+
+function updateScrollPadding() {
+  const bar = document.getElementById("controls");
+  if (!bar) return;
+  document.documentElement.style.setProperty("--controls-scroll-pad", Math.ceil(bar.getBoundingClientRect().height) + "px");
 }
 
 function applyFilters() {
@@ -822,6 +856,9 @@ function applyFilters() {
   const empty = document.getElementById("emptyState");
   empty.hidden = visible !== 0;
   if (typeof applyHitAreas === "function") applyHitAreas();
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".card:not([hidden]) .forecast-strip").forEach(updateForecastFade);
+  });
 }
 
 function clearFilters() {
@@ -1260,8 +1297,14 @@ function renderError(index, msg) {
   retry.textContent = "Retry";
   retry.addEventListener("click", async () => {
     await loadForecastFor(index);
+    updateLoadedStatus();
     const target = document.getElementById("forecast-" + index);
-    if (target) target.focus();
+    setTimeout(() => {
+      const next = document.getElementById("forecast-" + index);
+      const retryBtn = next && next.querySelector(".btn-retry");
+      if (retryBtn) retryBtn.focus();
+      else if (next) next.focus();
+    }, 300);
   });
   el.appendChild(text);
   el.appendChild(retry);
@@ -1325,8 +1368,15 @@ async function loadAllForecasts() {
       renderError(i, e.message);
     }
   }
+  updateLoadedStatus();
+}
+
+function updateLoadedStatus() {
   const failed = document.querySelectorAll(".error-strip").length;
-  const loadedAt = new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET";
+  const current = document.getElementById("updated").textContent || "";
+  const loadedAt = current.startsWith("Loaded: ")
+    ? current.replace(/^Loaded: /, "").replace(/\. \d+ forecasts? failed\.$/, "")
+    : new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET";
   document.getElementById("updated").textContent = failed
     ? "Loaded: " + loadedAt + ". " + failed + (failed === 1 ? " forecast failed." : " forecasts failed.")
     : "Loaded: " + loadedAt;
@@ -1373,7 +1423,13 @@ function computeHitAreas(){
      }
    }
    // A partially visible control in a horizontal scroller retains its horizontal space.
-   if(a.el.closest(".toolbar,.pills-row")){clip.l=-Infinity;clip.r=Infinity;}
+     if(a.el.closest(".toolbar,.pills-row,.controls")){clip.l=-Infinity;clip.r=Infinity;}
+     const linkRow=a.el.closest(".card-link");
+     if(linkRow){
+       const lr=rect(linkRow);
+       clip.t=Math.max(clip.t,lr.t);clip.b=Math.min(clip.b,lr.b);
+       clip.l=Math.max(clip.l,lr.l);clip.r=Math.min(clip.r,lr.r);
+     }
    function axis(lo,hi,min,max,want){
      const size=hi-lo;
      if(size>=want)return [lo,hi];
@@ -1398,6 +1454,7 @@ function computeHitAreas(){
    for(let j=i+1;j<all.length;j++){
      const a=all[i],b=all[j];
      if(a.fixed&&b.fixed)continue;
+     if((a.el.closest(".controls")&&b.el.closest(".card"))||(b.el.closest(".controls")&&a.el.closest(".card")))continue;
      if(!overlap(a.box,b.box))continue;
      const ma=a.el.closest(".leaflet-marker-icon"),mb=b.el.closest(".leaflet-marker-icon");
      if(ma&&ma===mb)continue;
@@ -1521,6 +1578,8 @@ loadAllForecasts();
 startRefreshInterval();
 loadDrivingDistances(); // runs in background, sorts when ready
 installHitAreas();
+document.getElementById("controls").addEventListener("scroll", updateControlsFade);
+addEventListener("resize", () => { updateControlsFade(); updateScrollPadding(); });
 </script>
 </body>
 </html>
