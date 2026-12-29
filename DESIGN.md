@@ -92,7 +92,7 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 
 ## Controls, hover, and focus
 
-- Target hit area: 36 px high and at least 24 px wide on desktop; 44 × 44 px at viewport widths of 600 px or less.
+- Target hit area: 36 px high and at least 24 px wide from 600 px up; 44 × 44 px below 600 px.
 - Below 600 px, keep the filters in one sideways-scrolling row with 44 px touch areas, an edge fade only while more filters are hidden, and the focused or selected filter scrolled fully into view. Keep the wrapped filter layout on wider screens.
 - Give the page scroll padding equal to the fixed filter bar so a focused control is never hidden under it.
 - On the phone filter bar, use inline scroll padding of 8 px, plus the fade width where a fade shows, and enough vertical room for the 2 px focus outline.
@@ -119,5 +119,6 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 - The image refresh control refreshes image cameras only. Name it for that action and show when the refresh finished.
 - Distance labels state whether the value is a driving or straight-line distance and where it is measured from.
 - Let card titles wrap on a phone.
-- Use a CSS edge fade to show that the forecast strip scrolls horizontally. Show the fade only while more forecast days remain to the right.
+- Start each forecast strip with yesterday as the first visible column, then today and the next three days. If there is no past day, start at today. Keep a strip where the visitor left it.
+- Use a CSS edge fade on each side of the forecast strip only while more days are hidden on that side.
 - Let content shrink and wrap instead of causing horizontal page scrolling.

@@ -238,7 +238,7 @@ html{scroll-padding-top:var(--controls-scroll-pad, 0px)}
   .controls.can-scroll-left{mask-image:linear-gradient(to left,#000 calc(100% - var(--space-24)),transparent);scroll-padding-left:calc(var(--space-8) + var(--space-24))}
   .controls.can-scroll-left.can-scroll-right{mask-image:linear-gradient(to right,transparent,#000 var(--space-24),#000 calc(100% - var(--space-24)),transparent)}
 }
-@media(max-width:600px){.controls{row-gap:var(--space-24)}}
+@media(max-width:599px){.controls{row-gap:var(--space-24)}}
 .filter-btn:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset)}
 .forecast-strip:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset-inset)}
 .filter-btn{display:inline-flex;align-items:center;gap:var(--space-4);background:var(--color-segment);border:var(--border-control);color:var(--color-text-muted);padding:var(--space-2) var(--space-8);border-radius:var(--radius-pill);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
@@ -284,6 +284,7 @@ html{scroll-padding-top:var(--controls-scroll-pad, 0px)}
 .forecast-wrap{position:relative}
 .forecast-wrap::after{content:none}
 .forecast-wrap.can-scroll-right::after{content:"";position:absolute;top:var(--space-0);right:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to right,transparent,var(--color-surface))}
+.forecast-wrap.can-scroll-left::before{content:"";position:absolute;top:var(--space-0);left:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to left,transparent,var(--color-surface));z-index:1}
 .cam-feed img[hidden]{display:none}
 .forecast-strip{display:flex;border-top:var(--border);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}
 .forecast-strip::-webkit-scrollbar{height:var(--space-4)}
@@ -858,7 +859,7 @@ function applyFilters() {
   empty.hidden = visible !== 0;
   if (typeof applyHitAreas === "function") applyHitAreas();
   requestAnimationFrame(() => {
-    document.querySelectorAll(".card:not([hidden]) .forecast-strip").forEach(updateForecastFade);
+    document.querySelectorAll(".card:not([hidden]) .forecast-strip").forEach(positionForecastStrip);
   });
 }
 
@@ -1160,8 +1161,23 @@ function sortCardsByDistance() {
     const dB = drivingDistances[b.dataset.index] || 9999;
     return dA - dB;
   });
+  const saved = Array.from(grid.querySelectorAll(".forecast-strip")).map(strip => ({
+    strip,
+    left: strip.scrollLeft,
+    user: strip.dataset.userScrolled === "1",
+  }));
   cards.forEach(card => grid.appendChild(card));
   observeCards(); // re-observe after reorder
+  saved.forEach(({ strip, left, user }) => {
+    if (user) {
+      strip.dataset.positioning = "1";
+      strip.scrollLeft = left;
+      requestAnimationFrame(() => { strip.dataset.positioning = "0"; });
+      updateForecastFade(strip);
+    } else {
+      positionForecastStrip(strip);
+    }
+  });
 }
 
 // --- Weather API ---
@@ -1244,15 +1260,39 @@ function renderForecast(index, data) {
   el.setAttribute("role", "region");
   el.setAttribute("aria-label", (MOUNTAINS[index] ? MOUNTAINS[index].name : "Resort") + " forecast");
   el.innerHTML = html;
-  el.onscroll = () => updateForecastFade(el);
-  updateForecastFade(el);
+  el.onscroll = () => {
+    if (el.dataset.positioning === "1") return;
+    el.dataset.userScrolled = "1";
+    updateForecastFade(el);
+  };
+  positionForecastStrip(el);
+}
+
+function positionForecastStrip(strip) {
+  if (!strip || strip.dataset.userScrolled === "1") {
+    if (strip) updateForecastFade(strip);
+    return;
+  }
+  const today = strip.querySelector(".fday.today");
+  const start = today && today.previousElementSibling ? today.previousElementSibling : today;
+  if (start && strip.clientWidth > 0) {
+    strip.dataset.positioning = "1";
+    strip.scrollLeft = start.offsetLeft;
+    requestAnimationFrame(() => {
+      strip.scrollLeft = start.offsetLeft;
+      requestAnimationFrame(() => { strip.dataset.positioning = "0"; });
+    });
+  }
+  updateForecastFade(strip);
 }
 
 function updateForecastFade(strip) {
   const wrap = strip.closest(".forecast-wrap");
   if (!wrap) return;
-  const more = strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1;
-  wrap.classList.toggle("can-scroll-right", more);
+  const moreRight = strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1;
+  const moreLeft = strip.scrollLeft > 1;
+  wrap.classList.toggle("can-scroll-right", moreRight);
+  wrap.classList.toggle("can-scroll-left", moreLeft);
 }
 
 function renderTempOverlay(index, baseTemp, summitTemp, baseDepth, summitDepth) {
@@ -1384,8 +1424,8 @@ function updateLoadedStatus() {
 }
 
 function computeHitAreas(){
- const target=innerWidth<=600?44:36;
- const targetW=innerWidth<=600?44:24;
+ const target=innerWidth<600?44:36;
+ const targetW=innerWidth<600?44:24;
  const selector='a[href],button,input:not([type=hidden]),select,textarea,summary,[role="button"]';
  const items=[],obstacles=[];
  const rect=e=>{const r=e.getBoundingClientRect();return {l:r.left+scrollX,r:r.right+scrollX,t:r.top+scrollY,b:r.bottom+scrollY};};
