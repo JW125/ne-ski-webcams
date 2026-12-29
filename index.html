@@ -152,7 +152,7 @@ const MOUNTAINS = [
    webcamPage:"https://www.jiminypeak.com/webcams/",
    siteUrl:"https://www.jiminypeak.com/",statusUrl:"https://www.jiminypeak.com/conditions/"},
   {name:"Wachusett Mountain",state:"MA",lat:42.4903,lon:-71.8867,baseElev:306,summitElev:611,pass:[],
-   url:"https://api.wetmet.net/widgets/stream/frame.php?uid=e02782b6589cb78c7a6a713813c7e28f",type:"iframe",provider:"WetMet",
+   url:null,type:"none",provider:"",
    webcamPage:"https://www.wachusett.com/the-mountain/media-center/webcams/",
    siteUrl:"https://www.wachusett.com/",statusUrl:"https://www.wachusett.com/the-mountain/conditions-weather/conditions-report/"},
   {name:"Berkshire East",state:"MA",lat:42.6253,lon:-72.8631,baseElev:201,summitElev:561,pass:["indy"],
@@ -181,7 +181,7 @@ const MOUNTAINS = [
    webcamPage:"https://www.belleayre.com/mountain/web-cams/",
    siteUrl:"https://www.belleayre.com/",statusUrl:"https://www.belleayre.com/mountain/conditions/"},
   {name:"Windham Mountain",state:"NY",lat:42.2969,lon:-74.2597,baseElev:458,summitElev:945,pass:[],
-   url:"https://player.brownrice.com/embed/windhammountainclub",type:"iframe",provider:"Brownrice",
+   url:"https://player.brownrice.com/snapshot/windhammountainclub",type:"image",provider:"Brownrice",
    webcamPage:"https://www.windhammountainclub.com/mountain-cam/",
    siteUrl:"https://www.windhammountainclub.com/",statusUrl:"https://www.windhammountainclub.com/snow-report/"},
   {name:"Plattekill",state:"NY",lat:42.2833,lon:-74.6500,baseElev:696,summitElev:1014,pass:["indy"],
@@ -226,7 +226,7 @@ const MOUNTAINS = [
    webcamPage:"https://www.stratton.com/the-mountain/webcams",
    siteUrl:"https://www.stratton.com/",statusUrl:"https://www.stratton.com/the-mountain/conditions-weather/snow-report"},
   {name:"Magic Mountain",state:"VT",lat:43.2092,lon:-72.7656,baseElev:350,summitElev:869,pass:["indy"],
-   url:"https://www.youtube.com/embed/G1cdYtmHh-g?autoplay=1&mute=1&rel=0",type:"iframe",provider:"YouTube",
+   url:null,type:"none",provider:"",
    webcamPage:"https://www.magicmtn.com/snow-report",
    siteUrl:"https://www.magicmtn.com/",statusUrl:"https://www.magicmtn.com/snow-report"},
   {name:"Bromley",state:"VT",lat:43.2208,lon:-72.9368,baseElev:594,summitElev:1001,pass:[],
@@ -299,11 +299,11 @@ const MOUNTAINS = [
    webcamPage:"https://www.mountsunapee.com/the-mountain/mountain-conditions/mountain-cams.aspx",
    siteUrl:"https://www.mountsunapee.com/",statusUrl:"https://www.mountsunapee.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"},
   {name:"Ragged Mountain",state:"NH",lat:43.4833,lon:-71.8500,baseElev:274,summitElev:686,pass:["indy"],
-   url:"https://api.wetmet.net/widgets/stream/frame.php?uid=1e039d71ff08195e4052b01859843890",type:"iframe",provider:"WetMet",
+   url:"https://ftp.resortcams.com/ragged-mountain-resort/image.jpg",type:"image",provider:"ResortCams",
    webcamPage:"https://www.raggedmountainresort.com/mountain-report-cams/",
    siteUrl:"https://www.raggedmountainresort.com/",statusUrl:"https://www.raggedmountainresort.com/mountain-report-cams/"},
   {name:"Gunstock",state:"NH",lat:43.5382,lon:-71.3672,baseElev:290,summitElev:679,pass:[],
-   url:"https://api.wetmet.net/client-content/PlayerFrame.php?CAMERA=196-01-01&CFVER=WM&WIDTH=640&HEIGHT=480",type:"iframe",provider:"WetMet",
+   url:"https://api.wetmet.net/widgets/image/frame.php?ruc=196-03-01&type=image&format=image.jpg",type:"image",provider:"WetMet",
    webcamPage:"https://www.gunstock.com/discover/webcams/",
    siteUrl:"https://www.gunstock.com/",statusUrl:"https://www.gunstock.com/winter/snow-report/"},
   {name:"Whaleback Mountain",state:"NH",lat:43.605,lon:-72.140,baseElev:335,summitElev:549,pass:["indy"],
@@ -655,10 +655,11 @@ const iframeObserver = new IntersectionObserver((entries) => {
     const iframe = entry.target.querySelector('iframe[data-src]');
     if (!iframe) return;
     if (entry.isIntersecting) {
-      if (!iframe.src) iframe.src = iframe.dataset.src;
+      // iframe.src resolves "" to the page URL, so check the raw attribute
+      if (!iframe.getAttribute("src")) iframe.src = iframe.dataset.src;
     } else {
       // Unload iframes that are far off-screen to free memory
-      if (iframe.src) { iframe.src = ""; }
+      if (iframe.getAttribute("src")) { iframe.src = ""; }
     }
   });
 }, { rootMargin: "400px 0px 400px 0px" }); // pre-load 400px before visible
