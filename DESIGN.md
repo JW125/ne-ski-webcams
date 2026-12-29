@@ -23,7 +23,7 @@ Token definitions live at the top of the style block in `index.html`, before com
 - The page title is 28 px / 700 and keeps its blue-to-purple gradient. Card titles are 20 px / 700 and plain.
 - Temperature values on the camera overlay are 16 px. Forecast, badge, distance, and timestamp labels are 12 px. Body text, filters, and buttons are 14 px.
 - Larger text must not cut content off. Card titles wrap. On a 390 px phone the forecast strip shows 5 full days.
-- Keep the refresh label, interval select, and refresh button on one header row, including at 390 px.
+- Keep the refresh label, interval select, and refresh button on one header row at 390 px and 360 px. The label reads “Every”, the select shows the interval, and the button reads “Refresh images”.
 
 ## Icons
 
@@ -83,6 +83,7 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 | State and pass badges | `--color-state-*`, `--color-pass-*` |
 | Preserved heading | `--color-heading-start`, `--color-heading-end` |
 
+- `--color-text-muted` is `#b1bac4` on this dark theme.
 - Replace faint text colors such as `#484f58` and `#393f47` with `--color-text-muted`.
 - Preserve the existing webcam state badge colors through `--color-state-*`.
 - Use `--color-pass-ikon-text` on Ikon badges and `--color-state-ct-text` on Connecticut badges.
@@ -92,6 +93,7 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 ## Controls, hover, and focus
 
 - Target hit area: 36 px high and at least 24 px wide on desktop; 44 × 44 px at viewport widths of 600 px or less.
+- On phones, use `--space-24` between filter rows so each filter can keep a 44 × 44 px hit area without overlap.
 - Preserve the compact visible size of existing controls.
 - Expand small controls with a transparent hit area. Do not let expanded hit areas overlap another control.
 - If the full target does not fit, divide the available space between neighboring controls or stop at the boundary of the clipping container.
@@ -100,6 +102,8 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 - Give all clickable controls a pointer cursor.
 - Apply hover styles only on devices that support hover.
 - Focus uses a 2 px solid outline with a 2 px offset. Use an inset offset of −2 px inside scrolling or clipped containers.
+- Filter buttons use an outer focus line so the outline stays visible on the selected blue button.
+- A forecast strip is keyboard-focusable, has an accessible name, and uses an inset 2 px focus line.
 - The focus color follows the dark theme so that it remains visible.
 
 ## Content behavior
@@ -112,5 +116,5 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 - The image refresh control refreshes image cameras only. Name it for that action and show when the refresh finished.
 - Distance labels state whether the value is a driving or straight-line distance and where it is measured from.
 - Let card titles wrap on a phone.
-- Use a CSS edge fade to show that the forecast strip scrolls horizontally.
+- Use a CSS edge fade to show that the forecast strip scrolls horizontally. Show the fade only while more forecast days remain to the right.
 - Let content shrink and wrap instead of causing horizontal page scrolling.

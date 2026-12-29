@@ -52,7 +52,7 @@ html[data-theme="dark"] {
   --color-segment: #21262d;
   --color-text: #e6edf3;
   --color-text-secondary: #e6edf3;
-  --color-text-muted: #8b949e;
+  --color-text-muted: #b1bac4;
   --color-heading-start: #58a6ff;
   --color-heading-end: #bc8cff;
   --color-accent: #58a6ff;
@@ -230,7 +230,10 @@ header p{color:var(--color-text-muted);margin-top:var(--space-4);font-size:14px;
 .btn-retry{margin-top:var(--space-8)}
 #updated,.refresh-status{color:var(--color-text-muted);font-size:12px;font-weight:400;margin-top:var(--space-4)}
 .distance-note{color:var(--color-text-muted);font-size:14px;font-weight:400;margin-top:var(--space-4)}
-.controls{text-align:center;padding:var(--space-12);display:flex;justify-content:center;gap:var(--space-8);flex-wrap:wrap;position:sticky;top:var(--space-0);z-index:50;border-bottom:var(--border-subtle);backdrop-filter:blur(8px);background:var(--color-bg-sticky);align-items:center}
+.controls{text-align:center;padding:var(--space-12);display:flex;justify-content:center;column-gap:var(--space-8);row-gap:var(--space-8);flex-wrap:wrap;position:sticky;top:var(--space-0);z-index:50;border-bottom:var(--border-subtle);backdrop-filter:blur(8px);background:var(--color-bg-sticky);align-items:center}
+@media(max-width:600px){.controls{row-gap:var(--space-24)}}
+.filter-btn:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset)}
+.forecast-strip:focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset-inset)}
 .filter-btn{display:inline-flex;align-items:center;gap:var(--space-4);background:var(--color-segment);border:var(--border-control);color:var(--color-text-muted);padding:var(--space-2) var(--space-8);border-radius:var(--radius-pill);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
 .filter-btn.active{background:var(--color-selected);color:var(--color-on-selected);border-color:var(--color-selected)}
 .pill-sep{width:var(--border-width);height:var(--space-16);background:var(--color-border);margin:var(--space-0) var(--space-2);flex-shrink:0}
@@ -271,7 +274,9 @@ header p{color:var(--color-text-muted);margin-top:var(--space-4);font-size:14px;
 .card-link{padding:var(--space-8) var(--space-12);border-top:var(--border-subtle);text-align:center}
 .card-link a{display:inline-flex;align-items:center;gap:var(--space-4);color:var(--color-accent);text-decoration:none;font-size:14px;font-weight:600}
 .forecast-wrap{position:relative}
-.forecast-wrap::after{content:"";position:absolute;top:var(--space-0);right:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to right,transparent,var(--color-surface))}
+.forecast-wrap::after{content:none}
+.forecast-wrap.can-scroll-right::after{content:"";position:absolute;top:var(--space-0);right:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to right,transparent,var(--color-surface))}
+.cam-feed img[hidden]{display:none}
 .forecast-strip{display:flex;border-top:var(--border);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}
 .forecast-strip::-webkit-scrollbar{height:var(--space-4)}
 .forecast-strip::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:var(--radius-sm)}
@@ -318,7 +323,7 @@ footer a{color:var(--color-accent);text-decoration:none;font-weight:600}
 <p>Live webcam feeds + 3 past days and 14 forecast days with precip type, hi/lo temps & current conditions</p>
 <div class="header-actions">
   <label class="refresh-label">
-    <span>Refresh every</span>
+    <span>Every</span>
     <select id="refreshInterval">
       <option value="60000">1 min</option>
       <option value="120000">2 min</option>
@@ -326,7 +331,7 @@ footer a{color:var(--color-accent);text-decoration:none;font-weight:600}
       <option value="600000">10 min</option>
     </select>
   </label>
-  <button type="button" id="refreshNow" class="btn-refresh">Refresh now</button>
+  <button type="button" id="refreshNow" class="btn-refresh">Refresh images</button>
 </div>
 <div id="refreshStatus" class="refresh-status" aria-live="polite"></div>
 <div id="updated"></div>
@@ -722,14 +727,14 @@ const STATES = STATE_ORDER.filter(s => MOUNTAINS.some(m => m.state === s));
 const PASS_TYPES = ["epic","ikon","indy","mc"];
 const PASS_LABELS = {epic:"Epic",ikon:"Ikon",indy:"Indy",mc:"Mt Collective"};
 const ICONS = {
-  'snowflake': '<svg class="icon lucide lucide-snowflake" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m10 20-1.25-2.5L6 18" /> <path d="M10 4 8.75 6.5 6 6" /> <path d="m14 20 1.25-2.5L18 18" /> <path d="m14 4 1.25 2.5L18 6" /> <path d="m17 21-3-6h-4" /> <path d="m17 3-3 6 1.5 3" /> <path d="M2 12h6.5L10 9" /> <path d="m20 10-1.5 2 1.5 2" /> <path d="M22 12h-6.5L14 15" /> <path d="m4 10 1.5 2L4 14" /> <path d="m7 21 3-6-1.5-3" /> <path d="m7 3 3 6h4" /> </svg>',
-  'droplet': '<svg class="icon lucide lucide-droplet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" /> </svg>',
-  'cloud-hail': '<svg class="icon lucide lucide-cloud-hail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v2" /> <path d="M8 14v2" /> <path d="M16 20h.01" /> <path d="M8 20h.01" /> <path d="M12 16v2" /> <path d="M12 22h.01" /> </svg>',
-  'ticket': '<svg class="icon lucide lucide-ticket" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /> </svg>',
-  'star': '<svg class="icon lucide lucide-star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /> </svg>',
-  'mountain': '<svg class="icon lucide lucide-mountain" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /> </svg>',
-  'mountain-snow': '<svg class="icon lucide lucide-mountain-snow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114" /> <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /> </svg>',
-  'arrow-up-right': '<svg class="icon lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg>'
+  'snowflake': '<svg class="icon lucide lucide-snowflake" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m10 20-1.25-2.5L6 18" /> <path d="M10 4 8.75 6.5 6 6" /> <path d="m14 20 1.25-2.5L18 18" /> <path d="m14 4 1.25 2.5L18 6" /> <path d="m17 21-3-6h-4" /> <path d="m17 3-3 6 1.5 3" /> <path d="M2 12h6.5L10 9" /> <path d="m20 10-1.5 2 1.5 2" /> <path d="M22 12h-6.5L14 15" /> <path d="m4 10 1.5 2L4 14" /> <path d="m7 21 3-6-1.5-3" /> <path d="m7 3 3 6h4" /> </svg>',
+  'droplet': '<svg class="icon lucide lucide-droplet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" /> </svg>',
+  'cloud-hail': '<svg class="icon lucide lucide-cloud-hail" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v2" /> <path d="M8 14v2" /> <path d="M16 20h.01" /> <path d="M8 20h.01" /> <path d="M12 16v2" /> <path d="M12 22h.01" /> </svg>',
+  'ticket': '<svg class="icon lucide lucide-ticket" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /> </svg>',
+  'star': '<svg class="icon lucide lucide-star" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /> </svg>',
+  'mountain': '<svg class="icon lucide lucide-mountain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /> </svg>',
+  'mountain-snow': '<svg class="icon lucide lucide-mountain-snow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114" /> <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /> </svg>',
+  'arrow-up-right': '<svg class="icon lucide lucide-arrow-up-right" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg>'
 };
 
 function makeIcon(name) {
@@ -832,6 +837,8 @@ function clearFilters() {
     x.setAttribute("aria-pressed", "false");
   });
   applyFilters();
+  const allBtn = document.querySelector('.filter-btn[data-filter="ALL"]');
+  if (allBtn) allBtn.focus();
 }
 
 function bustUrl(url) {
@@ -883,13 +890,20 @@ function buildGrid() {
       img.src = bustUrl(m.url);
       img.dataset.originalUrl = m.url;
       img.onerror = function() {
-        const ph = document.createElement("div");
-        ph.className = "placeholder error";
-        ph.innerHTML = `<span>Webcam unavailable</span>`;
-        feed.appendChild(ph);
-        img.remove();
+        if (!feed.querySelector(".placeholder.error")) {
+          const ph = document.createElement("div");
+          ph.className = "placeholder error";
+          ph.innerHTML = `<span>Webcam unavailable</span>`;
+          feed.appendChild(ph);
+        }
+        img.hidden = true;
+        const upd = card.querySelector(".cam-updated");
+        if (upd) upd.textContent = "";
       };
       img.onload = function() {
+        const ph = feed.querySelector(".placeholder.error");
+        if (ph) ph.remove();
+        img.hidden = false;
         const upd = card.querySelector(".cam-updated");
         if (upd) upd.textContent = "Updated " + formatTime(Date.now());
       };
@@ -1188,7 +1202,19 @@ function renderForecast(index, data) {
   });
 
   el.className = "forecast-strip";
+  el.tabIndex = 0;
+  el.setAttribute("role", "region");
+  el.setAttribute("aria-label", (MOUNTAINS[index] ? MOUNTAINS[index].name : "Resort") + " forecast");
   el.innerHTML = html;
+  el.onscroll = () => updateForecastFade(el);
+  updateForecastFade(el);
+}
+
+function updateForecastFade(strip) {
+  const wrap = strip.closest(".forecast-wrap");
+  if (!wrap) return;
+  const more = strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1;
+  wrap.classList.toggle("can-scroll-right", more);
 }
 
 function renderTempOverlay(index, baseTemp, summitTemp, baseDepth, summitDepth) {
@@ -1220,6 +1246,11 @@ function renderTempOverlay(index, baseTemp, summitTemp, baseDepth, summitDepth) 
 function renderError(index, msg) {
   const el = document.getElementById("forecast-" + index);
   el.className = "error-strip";
+  el.removeAttribute("role");
+  el.removeAttribute("aria-label");
+  el.tabIndex = -1;
+  const wrap = el.closest(".forecast-wrap");
+  if (wrap) wrap.classList.remove("can-scroll-right");
   el.innerHTML = "";
   const text = document.createElement("span");
   text.textContent = "Forecast unavailable: " + msg;
@@ -1227,7 +1258,11 @@ function renderError(index, msg) {
   retry.type = "button";
   retry.className = "btn-retry";
   retry.textContent = "Retry";
-  retry.addEventListener("click", () => loadForecastFor(index));
+  retry.addEventListener("click", async () => {
+    await loadForecastFor(index);
+    const target = document.getElementById("forecast-" + index);
+    if (target) target.focus();
+  });
   el.appendChild(text);
   el.appendChild(retry);
 }
@@ -1236,6 +1271,11 @@ async function loadForecastFor(index) {
   const m = MOUNTAINS[index];
   const el = document.getElementById("forecast-" + index);
   el.className = "loading-strip";
+  el.removeAttribute("role");
+  el.removeAttribute("aria-label");
+  el.tabIndex = -1;
+  const wrap = el.closest(".forecast-wrap");
+  if (wrap) wrap.classList.remove("can-scroll-right");
   el.innerHTML = '<div class="spinner"></div>Loading forecast...';
   try {
     const data = await fetchForecast(m.lat, m.lon);
@@ -1285,8 +1325,11 @@ async function loadAllForecasts() {
       renderError(i, e.message);
     }
   }
-  document.getElementById("updated").textContent =
-    "Loaded: " + new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET";
+  const failed = document.querySelectorAll(".error-strip").length;
+  const loadedAt = new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET";
+  document.getElementById("updated").textContent = failed
+    ? "Loaded: " + loadedAt + ". " + failed + (failed === 1 ? " forecast failed." : " forecasts failed.")
+    : "Loaded: " + loadedAt;
 }
 
 function computeHitAreas(){
