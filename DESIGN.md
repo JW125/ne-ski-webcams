@@ -95,6 +95,8 @@ Use 2–8 px inside compact controls and 8–12 px inside webcam card sections.
 - Target hit area: 36 px high and at least 24 px wide on desktop; 44 × 44 px at viewport widths of 600 px or less.
 - Below 600 px, keep the filters in one sideways-scrolling row with 44 px touch areas, an edge fade only while more filters are hidden, and the focused or selected filter scrolled fully into view. Keep the wrapped filter layout on wider screens.
 - Give the page scroll padding equal to the fixed filter bar so a focused control is never hidden under it.
+- On the phone filter bar, use inline scroll padding of 8 px, plus the fade width where a fade shows, and enough vertical room for the 2 px focus outline.
+- Make each “View resort webcam” link the full height of its row: 44 px below 600 px and 36 px above, with the text centred.
 - Preserve the compact visible size of existing controls.
 - Expand small controls with a transparent hit area. Do not let expanded hit areas overlap another control.
 - If the full target does not fit, divide the available space between neighboring controls or stop at the boundary of the clipping container.

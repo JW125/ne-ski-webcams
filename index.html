@@ -233,9 +233,9 @@ header p{color:var(--color-text-muted);margin-top:var(--space-4);font-size:14px;
 html{scroll-padding-top:var(--controls-scroll-pad, 0px)}
 .controls{text-align:center;padding:var(--space-12);display:flex;justify-content:center;column-gap:var(--space-8);row-gap:var(--space-8);flex-wrap:wrap;position:sticky;top:var(--space-0);z-index:50;border-bottom:var(--border-subtle);backdrop-filter:blur(8px);background:var(--color-bg-sticky);align-items:center}
 @media(max-width:599px){
-  .controls{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  .controls.can-scroll-right{mask-image:linear-gradient(to right,#000 calc(100% - var(--space-24)),transparent)}
-  .controls.can-scroll-left{mask-image:linear-gradient(to left,#000 calc(100% - var(--space-24)),transparent)}
+  .controls{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scroll-padding-inline:var(--space-8);padding-top:var(--space-16);padding-bottom:var(--space-16)}
+  .controls.can-scroll-right{mask-image:linear-gradient(to right,#000 calc(100% - var(--space-24)),transparent);scroll-padding-right:calc(var(--space-8) + var(--space-24))}
+  .controls.can-scroll-left{mask-image:linear-gradient(to left,#000 calc(100% - var(--space-24)),transparent);scroll-padding-left:calc(var(--space-8) + var(--space-24))}
   .controls.can-scroll-left.can-scroll-right{mask-image:linear-gradient(to right,transparent,#000 var(--space-24),#000 calc(100% - var(--space-24)),transparent)}
 }
 @media(max-width:600px){.controls{row-gap:var(--space-24)}}
@@ -278,8 +278,9 @@ html{scroll-padding-top:var(--controls-scroll-pad, 0px)}
 .temp-pill .lbl{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase}
 .temp-pill .deg{font-size:16px;font-weight:600}
 .cam-updated{padding:var(--space-2) var(--space-12);font-size:12px;font-weight:400;color:var(--color-text-muted);font-variant-numeric:tabular-nums;border-top:var(--border-subtle)}
-.card-link{padding:var(--space-8) var(--space-12);border-top:var(--border-subtle);text-align:center}
-.card-link a{display:inline-flex;align-items:center;gap:var(--space-4);color:var(--color-accent);text-decoration:none;font-size:14px;font-weight:600}
+.card-link{padding:var(--space-0) var(--space-12);border-top:var(--border-subtle);text-align:center}
+.card-link a{display:flex;align-items:center;justify-content:center;gap:var(--space-4);width:100%;min-height:var(--control-desktop);padding:var(--space-8) var(--space-12);box-sizing:border-box;color:var(--color-accent);text-decoration:none;font-size:14px;font-weight:600}
+@media(max-width:599px){.card-link a{min-height:var(--control-mobile)}}
 .forecast-wrap{position:relative}
 .forecast-wrap::after{content:none}
 .forecast-wrap.can-scroll-right::after{content:"";position:absolute;top:var(--space-0);right:var(--space-0);bottom:var(--space-0);width:var(--space-24);pointer-events:none;background:linear-gradient(to right,transparent,var(--color-surface))}
@@ -1393,7 +1394,7 @@ function computeHitAreas(){
    if(e.checkVisibility()){const r=rect(e);if(r.r>r.l&&r.b>r.t)obstacles.push({el:e,base:r,box:{...r},fixed:true});}
  });
  for(const el of document.querySelectorAll(selector)){
-   if(el.closest(".leaflet-control"))continue;
+   if(el.closest(".leaflet-control")||el.closest(".card-link"))continue;
    const e=el.matches(".pin-wrap")?el.querySelector(".pin"):el;
    if(!e||!e.checkVisibility())continue;
    const r=rect(e);if(r.r-r.l<=0||r.b-r.t<=0)continue;
